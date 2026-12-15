@@ -60,6 +60,8 @@ function render_landing(string $slug, array $landing): void
     $title = trim((string) ($landing['titulo'] ?? 'INACIME Tecámac'));
     $subtitle = trim((string) ($landing['subtitulo'] ?? ''));
     $selector = !empty($landing['selector']);
+    // "directo": sin formulario; el botón abre WhatsApp y el clic cuenta como Lead del píxel.
+    $direct = !empty($landing['directo']) && !$selector;
     $badge = trim((string) ($landing['badge'] ?? ''));
     $eyebrow = trim((string) ($landing['eyebrow'] ?? ''));
     $promo = !empty($landing['promo']);
@@ -113,7 +115,15 @@ function render_landing(string $slug, array $landing): void
         'programa' => $selector ? '' : (string) ($landing['programa'] ?? ''),
         'mensaje' => (string) ($landing['mensaje'] ?? ''),
         'whatsapp' => preg_replace('/\D/', '', (string) ($landing['whatsapp'] ?? '')) ?? '',
+        'directo' => $direct,
     ];
+
+    $directUrl = '';
+    if ($direct) {
+        $directText = trim((string) (preg_replace('/\s*\(\s*folio\s+\{folio\}\s*\)\s*/i', '', (string) ($landing['mensaje'] ?? '')) ?? ''));
+        $directText = str_replace(['{folio}', '{programa}'], ['', (string) ($landing['programa'] ?? '')], $directText);
+        $directUrl = 'https://wa.me/' . $config['whatsapp'] . '?text=' . rawurlencode($directText);
+    }
 
     ob_start();
     ?>
@@ -166,6 +176,12 @@ function render_landing(string $slug, array $landing): void
         </div>
       <?php endforeach; ?>
 
+      <?php if ($direct): ?>
+        <div class="sheet">
+          <a class="btn" id="wa-direct" href="<?= e($directUrl) ?>" rel="noopener noreferrer">Continuar a WhatsApp</a>
+          <p class="legal-note">Se abrirá WhatsApp con tu mensaje listo; solo toca enviar. Al continuar aceptas el <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+        </div>
+      <?php else: ?>
       <form id="lead-form" method="post" action="/api/lead.php" novalidate>
         <div class="sheet">
           <?php if ($selector): ?>
@@ -210,6 +226,7 @@ function render_landing(string $slug, array $landing): void
           <p class="legal-note">Se abrirá WhatsApp con tu mensaje y tu folio listos; solo toca enviar. Si no alcanzas, te escribimos nosotros. Al continuar aceptas el <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
         </div>
       </form>
+      <?php endif; ?>
 
       <div class="bubble out" id="preview" hidden>
         <p id="preview-text"></p>

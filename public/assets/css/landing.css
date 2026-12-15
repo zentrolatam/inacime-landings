@@ -298,6 +298,7 @@ input:-webkit-autofill {
   gap: 10px;
   padding: 0 16px;
 }
+a.btn { text-decoration: none; }
 .btn:disabled { background: #7FB5AA; cursor: not-allowed; }
 .btn.is-loading:disabled { background: #008069; cursor: progress; }
 .spinner {

@@ -186,12 +186,13 @@
     "folio_prefix": "TPD-TEC",
     "selector": false,
     "crm_omitir_plantel": true,
+    "directo": true,
     "titulo": "Técnico Protesista Dental",
     "subtitulo": "Carrera técnica del área de la salud en el campus INACIME Tecámac.",
     "eyebrow": "INACIME · Campus Tecámac",
     "burbujas": [
       "Hola, soy tu asesora de admisiones de la carrera de Técnico Protesista Dental en el campus Tecámac.",
-      "Déjame tu nombre y tu WhatsApp y te comparto plan de estudios, horarios, requisitos y costos."
+      "Escríbeme por WhatsApp y te comparto plan de estudios, horarios, requisitos y costos."
     ],
     "chips": [
       "Inscripciones abiertas",

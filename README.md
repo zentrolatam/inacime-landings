@@ -52,6 +52,8 @@ Solo se edita `app/landings.json`. La llave es el slug y la ruta (`/mi-slug`). C
 
 Si la landing ofrece varias carreras, pon `"selector": true`, `opciones` con el texto de cada botón y `programas` con el nombre completo que va al CRM y al mensaje de WhatsApp. En la combinada el botón dice «Enfermería» y el mensaje usa «Licenciatura en Enfermería», que es el texto del diseño.
 
+`directo: true` quita el formulario: el botón «Continuar a WhatsApp» abre el chat con el `mensaje` (sin folio) y el clic manda `Lead` al píxel, una vez por sesión, sin nombre ni teléfono. No pasa por `/api/lead.php`, así que no hay folio, ni lead en el CRM, ni envío por Conversions API. Solo aplica a landings sin `selector`. Hoy lo usa `/tecnico-protesista-dental-tecamac`.
+
 `promo: true` muestra la franja «0% de inscripción en noviembre y diciembre». Viene apagada.
 
 Hay tres marcadores por sustituir cuando existan: el RVOE en `chips` (`RVOE SEP [NÚMERO]`), la dirección (`[DIRECCIÓN CONFIRMADA]`) y el párrafo `[TEXTO LEGAL DE INACIME]` dentro de `render_privacy()` en `app/template.php`.

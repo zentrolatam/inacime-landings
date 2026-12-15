@@ -13,6 +13,11 @@
   initPixel(cfg.pixelId);
   initGa4(cfg.ga4Id);
 
+  if (cfg.directo) {
+    initDirect();
+    return;
+  }
+
   var form = document.getElementById("lead-form");
   var nameInput = document.getElementById("nombre");
   var phoneInput = document.getElementById("telefono");
@@ -70,6 +75,60 @@
   });
 
   render();
+
+  // Modo directo: sin formulario. El clic al botón abre WhatsApp y cuenta como
+  // Lead del píxel (una vez por sesión y landing), para que la campaña de Meta
+  // que optimiza a Lead no pierda la señal. No se envía nombre ni teléfono.
+  function initDirect() {
+    var link = document.getElementById("wa-direct");
+    if (!link) {
+      return;
+    }
+    var fallbackLink = document.getElementById("wa-fallback");
+    link.addEventListener("click", function (event) {
+      var url = link.getAttribute("href") || "";
+      if (!isWhatsApp(url)) {
+        return;
+      }
+      event.preventDefault();
+      if (!alreadyCounted()) {
+        if (typeof window.fbq === "function") {
+          window.fbq("track", "Lead", { content_name: cfg.programa || "", content_category: cfg.plantel || "" }, { eventID: eventId() });
+        }
+        ga4("generate_lead", { modo: "whatsapp_directo" });
+        markCounted();
+      }
+      ga4("whatsapp_open", { con_folio: false });
+      if (fallbackLink) {
+        fallbackLink.href = url;
+        fallbackLink.hidden = false;
+      }
+      // Pequeña espera para que el evento salga antes de dejar la página.
+      window.setTimeout(function () {
+        window.location.assign(url);
+      }, 300);
+    });
+  }
+
+  function countedKey() {
+    return "lead_directo_" + cfg.slug;
+  }
+
+  function alreadyCounted() {
+    try {
+      return window.sessionStorage.getItem(countedKey()) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function markCounted() {
+    try {
+      window.sessionStorage.setItem(countedKey(), "1");
+    } catch (error) {
+      /* sessionStorage puede estar bloqueado */
+    }
+  }
 
   function captureCampaign() {
     var keys = ["utm_source", "utm_campaign", "utm_content"];
