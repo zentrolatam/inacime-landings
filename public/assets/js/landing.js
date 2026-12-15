@@ -76,7 +76,7 @@
 
   render();
 
-  // Modo directo: sin formulario. El clic al botón abre WhatsApp y cuenta como
+  // Modo directo: sin formulario. El clic al botón (o la carga, con "redirigir") abre WhatsApp y cuenta como
   // Lead del píxel (una vez por sesión y landing), para que la campaña de Meta
   // que optimiza a Lead no pierda la señal. No se envía nombre ni teléfono.
   function initDirect() {
@@ -85,29 +85,74 @@
       return;
     }
     var fallbackLink = document.getElementById("wa-fallback");
-    link.addEventListener("click", function (event) {
-      var url = link.getAttribute("href") || "";
-      if (!isWhatsApp(url)) {
+    var url = link.getAttribute("href") || "";
+    if (!isWhatsApp(url)) {
+      return;
+    }
+    var leaving = false;
+
+    function countLead() {
+      if (alreadyCounted()) {
         return;
       }
-      event.preventDefault();
-      if (!alreadyCounted()) {
-        if (typeof window.fbq === "function") {
-          window.fbq("track", "Lead", { content_name: cfg.programa || "", content_category: cfg.plantel || "" }, { eventID: eventId() });
-        }
-        ga4("generate_lead", { modo: "whatsapp_directo" });
-        markCounted();
+      if (typeof window.fbq === "function") {
+        window.fbq("track", "Lead", { content_name: cfg.programa || "", content_category: cfg.plantel || "" }, { eventID: eventId() });
       }
+      ga4("generate_lead", { modo: cfg.redirigir ? "whatsapp_redireccion" : "whatsapp_directo" });
+      markCounted();
+    }
+
+    function leave() {
+      if (leaving) {
+        return;
+      }
+      leaving = true;
+      countLead();
       ga4("whatsapp_open", { con_folio: false });
       if (fallbackLink) {
         fallbackLink.href = url;
         fallbackLink.hidden = false;
       }
       // Pequeña espera para que el evento salga antes de dejar la página.
+      // replace() saca la landing del historial: "atrás" no vuelve a redirigir.
       window.setTimeout(function () {
-        window.location.assign(url);
+        window.location.replace(url);
       }, 300);
+    }
+
+    // Espera a que el píxel termine de cargar para que el Lead salga antes de
+    // dejar la página, con un tope de 1.5 s por si el píxel está bloqueado.
+    var waiting = false;
+    function leaveWhenPixelReady() {
+      if (waiting) {
+        return;
+      }
+      waiting = true;
+      var waited = 0;
+      (function check() {
+        var ready = typeof window.fbq === "function" && typeof window.fbq.callMethod === "function";
+        if (ready || waited >= 1500) {
+          leave();
+          return;
+        }
+        waited += 50;
+        window.setTimeout(check, 50);
+      })();
+    }
+
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      if (leaving) {
+        // Ya se contó; si el navegador no abrió WhatsApp, el clic lo abre directo.
+        window.location.assign(url);
+        return;
+      }
+      leaveWhenPixelReady();
     });
+
+    if (cfg.redirigir) {
+      leaveWhenPixelReady();
+    }
   }
 
   function countedKey() {

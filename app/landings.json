@@ -187,6 +187,7 @@
     "selector": false,
     "crm_omitir_plantel": true,
     "directo": true,
+    "redirigir": true,
     "titulo": "Técnico Protesista Dental",
     "subtitulo": "Carrera técnica del área de la salud en el campus INACIME Tecámac.",
     "eyebrow": "INACIME · Campus Tecámac",

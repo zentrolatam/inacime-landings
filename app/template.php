@@ -62,6 +62,8 @@ function render_landing(string $slug, array $landing): void
     $selector = !empty($landing['selector']);
     // "directo": sin formulario; el botón abre WhatsApp y el clic cuenta como Lead del píxel.
     $direct = !empty($landing['directo']) && !$selector;
+    // "redirigir": además, abre WhatsApp en cuanto carga la página (requiere "directo").
+    $redirect = $direct && !empty($landing['redirigir']);
     $badge = trim((string) ($landing['badge'] ?? ''));
     $eyebrow = trim((string) ($landing['eyebrow'] ?? ''));
     $promo = !empty($landing['promo']);
@@ -116,6 +118,7 @@ function render_landing(string $slug, array $landing): void
         'mensaje' => (string) ($landing['mensaje'] ?? ''),
         'whatsapp' => preg_replace('/\D/', '', (string) ($landing['whatsapp'] ?? '')) ?? '',
         'directo' => $direct,
+        'redirigir' => $redirect,
     ];
 
     $directUrl = '';
@@ -179,7 +182,11 @@ function render_landing(string $slug, array $landing): void
       <?php if ($direct): ?>
         <div class="sheet">
           <a class="btn" id="wa-direct" href="<?= e($directUrl) ?>" rel="noopener noreferrer">Continuar a WhatsApp</a>
+          <?php if ($redirect): ?>
+          <p class="legal-note">Te estamos llevando a WhatsApp con tu mensaje listo. Si no se abre, toca el botón. Al continuar aceptas el <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+          <?php else: ?>
           <p class="legal-note">Se abrirá WhatsApp con tu mensaje listo; solo toca enviar. Al continuar aceptas el <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+          <?php endif; ?>
         </div>
       <?php else: ?>
       <form id="lead-form" method="post" action="/api/lead.php" novalidate>
